@@ -6,35 +6,40 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 class ExpoWakeLockModule : Module() {
-  private var wakeLock: PowerManager.WakeLock? = null
+    private var wakeLock: PowerManager.WakeLock? = null
 
-  override fun definition() = ModuleDefinition {
-    Name("ExpoWakeLock")
+    override fun definition() = ModuleDefinition {
+        Name("ExpoWakeLock")
 
-    Function("acquire") {
-      val context: Context = appContext.reactContext ?: return@Function null
-      val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        Function("acquire") {
+            // val context =
+            // appContext.reactContext ?: appContext.context
 
-      if (wakeLock == null || !(wakeLock?.isHeld ?: false)) {
-        wakeLock = pm.newWakeLock(
-          PowerManager.PARTIAL_WAKE_LOCK,
-          "ExpoWakeLock::WakeLockTag"
-        )
-        wakeLock?.acquire()
-      }
-      null // Explicitly return Any? so Kotlin doesn’t infer Unit
+            val context: Context = appContext.reactContext ?: return@Function null
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+
+            if (wakeLock == null || wakeLock?.isHeld != true) {
+                wakeLock = pm.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "${context.packageName}:ExpoWakeLock"
+                ).apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+            null
+        }
+
+        Function("release") {
+            if (wakeLock?.isHeld == true) {
+                wakeLock?.release()
+            }
+            wakeLock = null
+            null
+        }
+
+        Function("isHeld") {
+            wakeLock?.isHeld == true
+        }
     }
-
-    Function("release") {
-      if (wakeLock?.isHeld == true) {
-        wakeLock?.release()
-      }
-      wakeLock = null
-      null // Explicit return
-    }
-
-    Function("isHeld") {
-      wakeLock?.isHeld == true // This evaluates to Boolean, fine for Any?
-    }
-  }
 }

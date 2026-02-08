@@ -1,35 +1,80 @@
 # expo-wake-lock
+Android wake lock support for Expo apps.
 
-My new module
+Keeps the CPU running while your app is active.
+Useful for background work, networking, media, or long-running tasks.
 
-# API documentation
+Android only.
 
-- [Documentation for the latest stable release](https://docs.expo.dev/versions/latest/sdk/wake-lock/)
-- [Documentation for the main branch](https://docs.expo.dev/versions/unversioned/sdk/wake-lock/)
-
-# Installation in managed Expo projects
-
-For [managed](https://docs.expo.dev/archive/managed-vs-bare/) Expo projects, please follow the installation instructions in the [API documentation for the latest stable release](#api-documentation). If you follow the link and there is no documentation available then this library is not yet usable within managed projects &mdash; it is likely to be included in an upcoming Expo SDK release.
-
-# Installation in bare React Native projects
-
-For bare React Native projects, you must ensure that you have [installed and configured the `expo` package](https://docs.expo.dev/bare/installing-expo-modules/) before continuing.
-
-### Add the package to your npm dependencies
-
-```
+## Installation
+```sh
 npm install expo-wake-lock
 ```
 
-### Configure for Android
+## Configuration (required)
 
+This module uses a native Android permission and requires a config plugin.
+Add the plugin to your Expo config:
 
+```
+{
+  "expo": {
+    "plugins": ["expo-wake-lock/plugin"]
+  }
+}
+```
 
+Then regenerate native code:
+```
+npx expo prebuild
+```
 
-### Configure for iOS
+## Usage
 
-Run `npx pod-install` after installing the npm package.
+```sh
+import {
+  acquireWakeLock,
+  releaseWakeLock,
+  isWakeLockHeld,
+} from "expo-wake-lock"
 
-# Contributing
+acquireWakeLock()
 
-Contributions are very welcome! Please refer to guidelines described in the [contributing guide]( https://github.com/expo/expo#contributing).
+// later
+releaseWakeLock()
+
+if (isWakeLockHeld()) {
+  // do something
+}
+```
+
+## Platform behavior
+
+Android: Uses PowerManager.PARTIAL_WAKE_LOCK
+iOS: No-op (logs a warning)
+Web: No-op (logs a warning)
+
+Calls are safely guarded — importing or calling this module will not crash on unsupported platforms.
+
+## Permissions
+
+On Android, this module requires:
+
+```xml
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+```
+This is added automatically by the config plugin.
+
+## Notes
+
+- Wake locks are not reference-counted
+
+- Calling acquire() multiple times has no effect
+
+- Always call release() when finished
+
+- Misuse will drain battery — use carefully
+
+## License
+
+MIT

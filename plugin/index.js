@@ -1,3 +1,3 @@
-const withWakeLock = require("./withWakeLock");
+const withWakeLock = require('./withWakeLock')
 
-module.exports = withWakeLock;
+module.exports = withWakeLock
